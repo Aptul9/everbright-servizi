@@ -6,10 +6,15 @@
 <title>Prodotti Everbright</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/icon.png" type="image/png">
+<script type="speculationrules">
+  { "prefetch": [{ "where": { "href_matches": "/" }, "eagerness": "moderate" }] }
+</script>
 <style>
   /* Lo stile di www.everbright.it: nero con le stelle, vetro, ciano #00b8db, maiuscoletto spaziato. */
   :root {
+    color-scheme: dark;
     --ciano: #00b8db;
     --grigio: #99a1af;
     --vetro: rgb(255 255 255 / 5%);
@@ -154,18 +159,19 @@
   }
 
   /* la scelta tra installer e ZIP: il vetro scuro della barra del sito, sopra la pagina oscurata */
-  body:has(dialog[open]) { overflow: hidden; }
+  /* lo scorrimento nel popup e sul fondo non passa alla pagina sotto */
+  .scelta:modal { overscroll-behavior: contain; }
   .scelta {
     width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; overflow: auto;
     border: 1px solid rgb(255 255 255 / 20%); border-radius: 28px; background: rgb(18 18 18 / 98%); color: #fafafa;
     box-shadow: 0 8px 32px rgb(0 0 0 / 30%), 0 0 60px -20px rgb(0 184 219 / 40%);
   }
   .scelta[open] { animation: entra .2s ease-out; }
-  .scelta::backdrop { background: rgb(0 0 0 / 70%); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .scelta::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / 70%); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   @keyframes entra { from { opacity: 0; transform: translateY(8px) scale(.98); } }
   .scelta-corpo { padding: 20px; }
   .scelta-testa { display: flex; align-items: center; gap: 12px; }
-  .scelta-testa h2 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .scelta-testa h1 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; text-transform: none; }
   .chiudi {
     display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin-left: auto; padding: 0;
     border: 1px solid var(--filo); border-radius: 50%; background: var(--vetro); color: var(--grigio); cursor: pointer;
@@ -351,10 +357,10 @@
     </div>
   </div>
 
-  <dialog class="scelta" id="scarica-evertranscript" aria-labelledby="scelta-titolo">
+  <dialog class="scelta" id="scarica-evertranscript" closedby="any" aria-labelledby="scelta-titolo">
     <div class="scelta-corpo">
       <div class="scelta-testa">
-        <h2 id="scelta-titolo">EverTranscript Windows</h2>
+        <h1 id="scelta-titolo">EverTranscript Windows</h1>
         <button class="chiudi" type="button" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="opzioni">
@@ -376,10 +382,10 @@
     </div>
   </dialog>
 
-  <dialog class="scelta" id="scarica-agent-awake" aria-labelledby="agent-awake-titolo">
+  <dialog class="scelta" id="scarica-agent-awake" closedby="any" aria-labelledby="agent-awake-titolo">
     <div class="scelta-corpo">
       <div class="scelta-testa">
-        <h2 id="agent-awake-titolo">Agent Awake</h2>
+        <h1 id="agent-awake-titolo">Agent Awake</h1>
         <button class="chiudi" type="button" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="opzioni">
@@ -401,10 +407,10 @@
     </div>
   </dialog>
 
-  <dialog class="scelta" id="scarica-supercopy" aria-labelledby="supercopy-titolo">
+  <dialog class="scelta" id="scarica-supercopy" closedby="any" aria-labelledby="supercopy-titolo">
     <div class="scelta-corpo">
       <div class="scelta-testa">
-        <h2 id="supercopy-titolo">Teams Supercopy</h2>
+        <h1 id="supercopy-titolo">Teams Supercopy</h1>
         <button class="chiudi" type="button" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="opzioni">
@@ -529,8 +535,20 @@
       popup.showModal();
     });
     popup.querySelector(".chiudi").addEventListener("click", () => popup.close());
-    // un clic sul fondo oscurato arriva al dialog stesso: il contenuto lo copre tutto
-    popup.addEventListener("click", (e) => { if (e.target === popup) popup.close(); });
+  }
+
+  // closedby="any" chiude il popup con un clic sul fondo; dove manca (Safari) lo fa il punto del clic, fuori dal riquadro sia alla
+  // pressione sia al rilascio, così una selezione di testo che finisce sul fondo non lo chiude
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const fuori = (e, d) => {
+      const r = d.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
+      let premutoFuori = false;
+      d.addEventListener("pointerdown", (e) => { premutoFuori = fuori(e, d); });
+      d.addEventListener("pointerup", (e) => { if (premutoFuori && fuori(e, d)) d.close(); });
+    }
   }
 </script>
 </body>
