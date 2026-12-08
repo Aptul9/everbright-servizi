@@ -73,6 +73,8 @@ jobs:
           test "$(codice http://localhost:8080/../Caddyfile)" = 302
           curl -fsSI http://localhost:8080/ | grep -qi '^x-frame-options: DENY'
           curl -fsSI http://localhost:8080/ | grep -qi '^cache-control: no-cache'
+          curl -fsSI http://localhost:8080/ | grep -qi '^strict-transport-security: max-age=31536000'
+          curl -fsSI http://localhost:8080/ | grep -qi "^content-security-policy: frame-ancestors 'none'"
           # i download: il file com'è, da salvare; quello che non c'è è un 404, non la pagina
           curl -fsS http://localhost:8080/download/Prova.zip | cmp - prova.zip
           curl -fsS http://localhost:8080/download/Prova.json | cmp - prova.json
@@ -90,7 +92,7 @@ jobs:
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-versione="/download/EverTranscript-Windows-x64.json"'
           # le schede EverTranscript, Teams Supercopy e Agent Awake aprono il loro popup installer/ZIP; AI Plan Usage prende il download dal suo JSON
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-scelta="scarica-evertranscript"'
-          curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-evertranscript"'
+          curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-evertranscript" closedby="any"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'href="/download/TeamsSupercopy-Windows-x64.zip" download data-versione="/download/TeamsSupercopy-Windows-x64.json" data-scelta="scarica-supercopy"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-supercopy"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'href="/download/AgentAwake-Windows-x64.zip" download data-versione="/download/AgentAwake-Windows-x64.json" data-scelta="scarica-agent-awake"'
