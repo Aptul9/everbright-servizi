@@ -1,12 +1,12 @@
 # Servizi Everbright
 
-La pagina `https://servizi.everbright.it`: i link alle applicazioni Everbright (calendario, meet, sito, relay Teams) e il posto per il
-password manager, che ancora non c'è. Ogni link si apre in una scheda nuova. Lo stile è quello di `www.everbright.it`.
+La pagina `https://servizi.everbright.it`: i link alle applicazioni Everbright (calendario, meet, sito, relay Teams, VDI Zurich).
+Ogni link si apre in una scheda nuova. Lo stile è quello di `www.everbright.it`.
 
 ## Com'è fatta
 
-- `site/`: la pagina, statica (`index.html`, `icon.png`, `logo-icon.png`). Per aggiungere un servizio, o accendere il password manager,
-  si cambia la sua scheda in `index.html`.
+- `site/`: la pagina, statica (`index.html`, `icon.png`, `logo-icon.png`). Per aggiungere o cambiare un servizio si modifica la sua
+  scheda in `index.html`.
 - `Caddyfile`, `Dockerfile`: Caddy con la pagina dentro l'immagine, HTTPS col certificato di Let's Encrypt. Fuori dai file della pagina
   ogni indirizzo torna alla radice.
 - `docker-compose.yml`: il servizio `web`, sul localhost alla porta `HTTPS_PORT`, sola lettura e senza capacità. Monta in sola lettura
