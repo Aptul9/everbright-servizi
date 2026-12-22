@@ -1,6 +1,6 @@
 # Servizi Everbright
 
-La pagina `https://servizi.everbright.it`: i link alle applicazioni Everbright (calendario, meet, sito, relay Teams, VDI Zurich).
+La pagina `https://servizi.everbright.it`: i link alle applicazioni Everbright (calendario, meet, sito, relay Teams, Zurich).
 Ogni link si apre in una scheda nuova. Lo stile è quello di `www.everbright.it`.
 
 ## Com'è fatta
