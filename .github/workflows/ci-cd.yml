@@ -90,20 +90,22 @@ jobs:
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'href="/download/EverTranscript-Windows-x64.zip" download'
           # versione e data sulla scheda: lette dal JSON accanto allo ZIP quando la pagina si apre
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-versione="/download/EverTranscript-Windows-x64.json"'
-          # le schede EverTranscript, Teams Supercopy e Agent Awake aprono il loro popup installer/ZIP; AI Plan Usage prende il download dal suo JSON
+          # le schede EverTranscript, Teams Supercopy, TeamsRelay Windows e Agent Awake aprono il loro popup installer/ZIP; AI Plan Usage prende il download dal suo JSON
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-scelta="scarica-evertranscript"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-evertranscript" closedby="any"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'href="/download/TeamsSupercopy-Windows-x64.zip" download data-versione="/download/TeamsSupercopy-Windows-x64.json" data-scelta="scarica-supercopy"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-supercopy"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'href="/download/AgentAwake-Windows-x64.zip" download data-versione="/download/AgentAwake-Windows-x64.json" data-scelta="scarica-agent-awake"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-agent-awake"'
+          curl -fsS http://localhost:8080/prodotti/ | grep -q 'href="/download/TeamsRelay-Windows-x64.zip" download data-versione="/download/TeamsRelay-Windows-x64.json" data-scelta="scarica-teams-relay"'
+          curl -fsS http://localhost:8080/prodotti/ | grep -q '<dialog class="scelta" id="scarica-teams-relay"'
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-versione="/download/AI-Plan-Usage-Windows-x64.json" data-dal-json'
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-versione="/download/OE-Copilot-Windows-x64.json" data-dal-json data-tipo="exe"'
           test "$(codice http://localhost:8080/prodotti/oe-copilot.png)" = 200
           curl -fsS http://localhost:8080/prodotti/ | grep -q 'data-versione="/download/CallDegrader-Windows-x64.json" data-dal-json'
           test "$(codice http://localhost:8080/prodotti/call-degrader.png)" = 200
           # ogni app Windows ha la sua icona vera, nessuna scheda col simbolo generico
-          for icona in evertranscript-chrome agent-awake ai-plan-usage teams-supercopy oe-copilot call-degrader; do
+          for icona in evertranscript-chrome agent-awake ai-plan-usage teams-supercopy teams-relay oe-copilot call-degrader; do
             curl -fsS http://localhost:8080/prodotti/ | grep -q "<span class=\"icona\"><img src=\"/prodotti/$icona.png\""
             test "$(codice http://localhost:8080/prodotti/$icona.png)" = 200
           done
